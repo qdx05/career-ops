@@ -17,11 +17,11 @@ mkdir -p \
   "$CAREER_OPS_ROOT/templates" \
   "$CAREER_OPS_ROOT/interview-prep"
 
-# Build the OpenCode provider config at container start. The API key is never
+# Build OpenCode's user config at container start. The API key is never
 # written into the config or image; OpenCode resolves it from the environment.
 if [ -n "${NINE_ROUTER_BASE_URL:-}" ] && [ -n "${NINE_ROUTER_MODEL:-}" ] && [ -n "${NINE_ROUTER_API_KEY:-}" ]; then
-  export OPENCODE_CONFIG_DIR="${OPENCODE_CONFIG_DIR:-/home/pwuser/.config/opencode}"
-  mkdir -p "$OPENCODE_CONFIG_DIR"
+  export XDG_CONFIG_HOME=/home/pwuser/.config
+  mkdir -p "$XDG_CONFIG_HOME/opencode"
   node --input-type=module <<'NODE'
 import fs from "node:fs";
 const baseURL = process.env.NINE_ROUTER_BASE_URL.replace(/\/+$/, "");
@@ -44,7 +44,7 @@ const config = {
   model: `nine-router/${modelId}`
 };
 fs.writeFileSync(
-  `${process.env.OPENCODE_CONFIG_DIR}/opencode.json`,
+  `${process.env.XDG_CONFIG_HOME}/opencode/opencode.json`,
   JSON.stringify(config, null, 2) + "\n",
   { mode: 0o600 }
 );
