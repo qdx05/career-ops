@@ -29,7 +29,8 @@ USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
- && OPENCODE_INSTALL_DIR=/usr/local/bin curl -fsSL https://opencode.ai/install | bash \
+ && export OPENCODE_INSTALL_DIR=/usr/local/bin \
+ && curl -fsSL https://opencode.ai/install | bash \
  && opencode --version
 
 ENV NODE_ENV=production \
