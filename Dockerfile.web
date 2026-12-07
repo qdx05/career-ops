@@ -23,6 +23,15 @@ RUN cd web && npm prune --omit=dev --no-audit --no-fund
 
 FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS runtime
 
+# OpenCode is installed into a system path so the pwuser running the web server
+# and its child processes can resolve the same executable.
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && OPENCODE_INSTALL_DIR=/usr/local/bin curl -fsSL https://opencode.ai/install | bash \
+ && opencode --version
+
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
