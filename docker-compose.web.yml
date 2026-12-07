@@ -13,6 +13,10 @@ services:
       CAREER_OPS_CODE_ROOT: /app
       # Must match the public hostname configured for this app in Coolify/Traefik.
       CAREER_OPS_WEB_ALLOWED_HOSTS: ${CAREER_OPS_WEB_ALLOWED_HOSTS:-career.vmmo.tech}
+      # 9Router OpenAI-compatible endpoint. Set these as Coolify runtime secrets/vars.
+      NINE_ROUTER_BASE_URL: ${NINE_ROUTER_BASE_URL:-}
+      NINE_ROUTER_MODEL: ${NINE_ROUTER_MODEL:-}
+      NINE_ROUTER_API_KEY: ${NINE_ROUTER_API_KEY:-}
     volumes:
       # Store personal career data on the VPS data disk, not Docker's root disk.
       - /data/apps/career-ops/workspace:/data/workspace
