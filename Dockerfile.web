@@ -1,0 +1,48 @@
+# Production image for the Career-Ops Web UI.
+# Build and publish on GitHub Actions; the VPS only pulls the resulting image.
+FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS build
+
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+WORKDIR /app
+
+# Core package dependencies (there is intentionally no root package-lock).
+COPY package.json ./
+RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund
+
+# The web app has its own committed lockfile.
+COPY web/package.json web/package-lock.json ./web/
+RUN cd web && npm ci --no-audit --no-fund
+
+# .dockerignore excludes local CVs, profiles, reports, tracker data and secrets.
+COPY . .
+RUN cd web && npm run build
+RUN cd web && npm prune --omit=dev --no-audit --no-fund
+
+FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS runtime
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    CAREER_OPS_ROOT=/data/workspace \
+    CAREER_OPS_CODE_ROOT=/app \
+    PORT=3000
+
+WORKDIR /app
+COPY --from=build --chown=pwuser:pwuser /app/ /app/
+COPY --chown=pwuser:pwuser docker/entrypoint.sh /usr/local/bin/career-ops-entrypoint
+RUN chmod 0755 /usr/local/bin/career-ops-entrypoint \
+ && mkdir -p /data/workspace \
+ && chown pwuser:pwuser /data/workspace
+
+USER pwuser
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
+
+ENTRYPOINT ["career-ops-entrypoint"]
+CMD ["-p", "3000"]
