@@ -1,0 +1,22 @@
+services:
+  career-ops-web:
+    image: ghcr.io/qdx05/career-ops-web:latest
+    restart: unless-stopped
+    init: true
+    expose:
+      - "3000"
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=384
+      PORT: "3000"
+      CAREER_OPS_ROOT: /data/workspace
+      CAREER_OPS_CODE_ROOT: /app
+      # Must match the public hostname configured for this app in Coolify/Traefik.
+      CAREER_OPS_WEB_ALLOWED_HOSTS: ${CAREER_OPS_WEB_ALLOWED_HOSTS:-career.vmmo.tech}
+    volumes:
+      - career-ops-workspace:/data/workspace
+    # No host port is published. Route to port 3000 through Coolify's proxy.
+    # Protect the hostname with Cloudflare Access (or an equivalent login layer).
+
+volumes:
+  career-ops-workspace:
