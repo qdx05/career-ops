@@ -14,9 +14,7 @@ services:
       # Must match the public hostname configured for this app in Coolify/Traefik.
       CAREER_OPS_WEB_ALLOWED_HOSTS: ${CAREER_OPS_WEB_ALLOWED_HOSTS:-career.vmmo.tech}
     volumes:
-      - career-ops-workspace:/data/workspace
+      # Store personal career data on the VPS data disk, not Docker's root disk.
+      - /data/apps/career-ops/workspace:/data/workspace
     # No host port is published. Route to port 3000 through Coolify's proxy.
     # Protect the hostname with Cloudflare Access (or an equivalent login layer).
-
-volumes:
-  career-ops-workspace:
