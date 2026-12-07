@@ -23,15 +23,17 @@ RUN cd web && npm prune --omit=dev --no-audit --no-fund
 
 FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS runtime
 
-# OpenCode is installed into a system path so the pwuser running the web server
-# and its child processes can resolve the same executable.
+# Install OpenCode using its official installer, then copy the executable into
+# a system-wide PATH location. The installer updates root's shell profile, but
+# Docker RUN uses /bin/sh and the runtime process runs as pwuser.
 USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
- && export OPENCODE_INSTALL_DIR=/usr/local/bin \
  && curl -fsSL https://opencode.ai/install | bash \
- && opencode --version
+ && test -x /root/.opencode/bin/opencode \
+ && install -m 0755 /root/.opencode/bin/opencode /usr/local/bin/opencode \
+ && /usr/local/bin/opencode --version
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
